@@ -3,24 +3,59 @@ let templateAsset;
 let cols; let rows;
 let colsize; let rowSize;
 let sliderCols; let sliderRows;
-let bgdiv; let lndiv; let coldiv; let rowdiv; let pszediv; let strokediv; let thickCheckbox;
+let coldiv; let rowdiv; let strokediv; let thickCheckbox;
 let holeSize = 35; let holesCheckbox; let holeShapeRadio;
+let panel;
 
 const assetSizes = {
-     'IG Post': { w: 1080, h: 1350},
-     'IG Post Layer': { w: 884, h: 1222},
-     'IG Story': { w: 1080, h: 1920},
-     'Banner': { w: 1920, h: 1080}   
-   }
-  
+  'IG Post':       { w: 1080, h: 1350 },
+  'IG Post Layer': { w: 884,  h: 1222 },
+  'IG Story':      { w: 1080, h: 1920 },
+  'Banner':        { w: 1920, h: 1080 }
+}
 
- function setup () {
-    
-createCanvas(windowWidth, windowHeight);
-templateAsset = createGraphics(1080, 1350);
-  
-   
-  
+function setup() {
+  createCanvas(windowWidth, windowHeight);
+  templateAsset = createGraphics(1080, 1350);
+
+  // ── Panel ──
+  panel = createDiv('');
+  panel.position(0, 0);
+  panel.style('width', '220px');
+  panel.style('height', '100vh');
+  panel.style('background', '#EDFD8B');
+  panel.style('padding', '24px 16px');
+  panel.style('position', 'fixed');
+  panel.style('overflow-y', 'auto');
+  panel.style('box-sizing', 'border-box');
+
+  function addLabel(txt) {
+    let d = createDiv(txt);
+    d.style('margin', '16px 0 4px 0');
+    d.parent(panel);
+    return d;
+  }
+
+  function addControl(el) {
+    el.style('width', '100%');
+    el.style('display', 'block');
+    el.style('margin-bottom', '4px');
+    el.parent(panel);
+    return el;
+  }
+
+  // Asset Size
+  addLabel('Asset Size');
+  assetSizeSelect = createSelect();
+  assetSizeSelect.option('IG Post');
+  assetSizeSelect.option('IG Post Layer');
+  assetSizeSelect.option('IG Story');
+  assetSizeSelect.option('Banner');
+  assetSizeSelect.selected('IG Post');
+  addControl(assetSizeSelect);
+
+  // Background Color
+  addLabel('Background Color');
   bgcolorSelect = createSelect();
   bgcolorSelect.option('Ocher', '#FFDE3E');
   bgcolorSelect.option('Highlighter', '#EDFD8B');
@@ -28,14 +63,11 @@ templateAsset = createGraphics(1080, 1350);
   bgcolorSelect.option('Blue Smoke', '#ACCEDB');
   bgcolorSelect.option('Pool', '#7AB8B1');
   bgcolorSelect.option('Cream', '#FCF8E0');
-  
-  bgdiv = createDiv('Background Color:');
-  bgdiv.position(50, 150);
-  
   bgcolorSelect.selected('#15252B');
-  bgcolorSelect.position(50, 175);
-  
-   
+  addControl(bgcolorSelect);
+
+  // Grid Color
+  addLabel('Grid Color');
   gridColorSelect = createSelect();
   gridColorSelect.option('Ocher', '#FFDE3E');
   gridColorSelect.option('Highlighter', '#EDFD8B');
@@ -43,66 +75,65 @@ templateAsset = createGraphics(1080, 1350);
   gridColorSelect.option('Blue Smoke', '#ACCEDB');
   gridColorSelect.option('Pool', '#7AB8B1');
   gridColorSelect.option('Cream', '#FCF8E0');
-   
-   
-   lndiv = createDiv('Grid Color:');
-   lndiv.position(50, 225);
-  
   gridColorSelect.selected('#7AB8B1');
-  gridColorSelect.position(50, 250);
-  
-   
-  pszediv = createDiv('Asset Size:');
-  pszediv.position(50, 75);
-  assetSizeSelect = createSelect();
-  assetSizeSelect.option('IG Post');
-  assetSizeSelect.option('IG Post Layer');
-  assetSizeSelect.option('IG Story');
-  assetSizeSelect.option('Banner');
-  
-  assetSizeSelect.selected('IG Post');
-  assetSizeSelect.position(50, 100);
-   
-   
-  coldiv = createDiv('Columns: <span> 4 </span>')
-  coldiv.position(50, 300);
-   
-  sliderCols  =  createSlider(0, 50, 4);
-  sliderCols.position(50, 325);
-   
-  rowdiv = createDiv('Rows: <span> 4 </span>')
-  rowdiv.position(50, 375);
-   
-  sliderRows =  createSlider(0, 50, 4);
-  sliderRows.position(50, 400);
+  addControl(gridColorSelect);
 
-  strokediv = createDiv('Stroke: <span> 4 </span>');
-  strokediv.position(50, 450);
+  // Columns
+  coldiv = createDiv('Columns: <span>4</span>');
+  coldiv.style('margin', '16px 0 4px 0');
+  coldiv.parent(panel);
+  sliderCols = createSlider(1, 50, 4);
+  addControl(sliderCols);
+
+  // Rows
+  rowdiv = createDiv('Rows: <span>4</span>');
+  rowdiv.style('margin', '16px 0 4px 0');
+  rowdiv.parent(panel);
+  sliderRows = createSlider(1, 50, 4);
+  addControl(sliderRows);
+
+  // Stroke
+  strokediv = createDiv('Stroke: <span>4</span>');
+  strokediv.style('margin', '16px 0 4px 0');
+  strokediv.parent(panel);
   gridStroke = createSlider(0.5, 4.5, 4);
-  gridStroke.position(50, 475);
+  addControl(gridStroke);
 
+  // Grid Pattern
+  addLabel('');
+  thickCheckbox = createCheckbox('Grid Pattern', false);
+  addControl(thickCheckbox);
 
+  // Show Holes
   holesCheckbox = createCheckbox('Show Holes', true);
-  holesCheckbox.position(50, 525);
+  addControl(holesCheckbox);
 
-  thickCheckbox = createCheckbox('Grid Pattern')
-  thickCheckbox.position(50, 575);
+  // Hole Shape
+  addLabel('Hole Shape');
+  holeShapeRadio = createRadio();
+  holeShapeRadio.option('circle', 'Circle');
+  holeShapeRadio.option('pill', 'Pill');
+  holeShapeRadio.selected('circle');
+  addControl(holeShapeRadio);
 
-
-holeShapeRadio = createRadio();
-holeShapeRadio.option('circle', 'Circle');
-holeShapeRadio.option('pill', 'Pill');
-holeShapeRadio.selected('circle');
-holeShapeRadio.position(50, 550);
-  
-   
+  // Save
+  addLabel('');
   saveButton = createButton('Save');
-  saveButton.position(50, 625);
+  saveButton.style('background', '#15252B');
+   saveButton.style('color', '#EDFD8B');
+  saveButton.style('border', 'none');
+  saveButton.style('padding', '10px');
+  saveButton.style('font-weight', 'bold');
+  saveButton.style('cursor', 'pointer');
+  saveButton.style('border-radius', '20px');
   saveButton.mousePressed(saveImage);
-  }
+  addControl(saveButton);
+}
   
   function draw ()
   {
+     let panelWidth = 220;
+let availableWidth = windowWidth - panelWidth;
     background(255);
     let c = bgcolorSelect.selected();
     let cL = gridColorSelect.selected();
@@ -126,7 +157,6 @@ holeShapeRadio.position(50, 550);
     templateAsset.noStroke();
     templateAsset.rect(0, 0, w, h);
     
-
     
     let scl = min(windowWidth / w, windowHeight / h) * 0.8;
     let displayW = w * scl;
@@ -217,7 +247,11 @@ for (let j = 0; j <= rows; j++) {
 
     
   
-    image(templateAsset, windowWidth / 2 - displayW / 2, windowHeight / 2 - displayH / 2, displayW, displayH);
+    // image(templateAsset, windowWidth / 2 - displayW / 2, windowHeight / 2 - displayH / 2, displayW, displayH);
+    image(templateAsset, 
+  panelWidth + availableWidth / 2 - displayW / 2, 
+  windowHeight / 2 - displayH / 2, 
+  displayW, displayH);
    
     coldiv.html('Columns: <span>' + sliderCols.value() + '</span>');
     rowdiv.html('Rows: <span>' + sliderRows.value() + '</span>');
